@@ -550,6 +550,37 @@ def skip_rules(
     typer.echo(f"Actualizados {r['changed']} movimientos.")
 
 
+@app.command("set-date")
+def set_date(
+    tx_id: str = typer.Argument(..., help="Id del movimiento"),
+    fecha: str | None = typer.Argument(
+        None, help="Fecha de operación (YYYY-MM-DD); omítala o usa --off para liberar el override"
+    ),
+    off: bool = typer.Option(
+        False, "--off", help="Retirar el override: la fecha vuelve a la contable"
+    ),
+) -> None:
+    """Fija la fecha de operación de un movimiento y la protege del sync (--off la libera).
+
+    La fecha contable no se toca: se usa para contrastar las fotos de saldo del banco.
+    """
+    from finmcp.mcp.server import set_transaction_date
+
+    if off:
+        fecha = None
+    r = _query(set_transaction_date, tx_id, fecha)
+    if r["skip_dates"]:
+        typer.echo(
+            f"Movimiento {r['id']}: fecha de operación {r['operated_at']} "
+            f"(contable {r['booked_at']}) · el sync ya no la sobrescribe"
+        )
+    else:
+        typer.echo(
+            f"Movimiento {r['id']}: override retirado · fecha de operación "
+            f"{r['operated_at']} (la contable); el próximo sync pondrá la del banco"
+        )
+
+
 def _amount_range(amount_min: float | None, amount_max: float | None) -> str:
     """Texto legible de la condición de importe de una regla ('' si no la tiene)."""
     if amount_min is not None and amount_max is not None:

@@ -843,6 +843,39 @@ def set_transactions_skip_rules(transaction_ids: list[str], skip: bool = True) -
 
 
 @mcp.tool()
+def set_transaction_date(transaction_id: str, operated_at: str | None = None) -> dict:
+    """Fija la fecha de operación de un movimiento (la que usan los cálculos) y la protege del sync.
+
+    `operated_at` en `YYYY-MM-DD` (o ISO 8601). La fecha contable (`booked_at`) no se
+    toca: con ella se contrastan las fotos de saldo del banco. Con `operated_at=None`
+    se retira el override: la fecha de operación vuelve a la contable y el próximo
+    sync pondrá la que envíe el banco.
+    """
+    from finmcp.util import parse_date
+
+    with SessionLocal() as s:
+        tx = s.get(models.Transaction, transaction_id)
+        if tx is None:
+            raise ValueError(f"No existe el movimiento {transaction_id}.")
+        if operated_at is None:
+            tx.skip_dates = False
+            tx.operated_at = tx.booked_at
+        else:
+            when = parse_date(operated_at)
+            if when is None:
+                raise ValueError("La fecha de operación no puede estar vacía.")
+            tx.operated_at = when.replace(tzinfo=None)
+            tx.skip_dates = True
+        s.commit()
+        return {
+            "id": tx.id,
+            "operated_at": tx.operated_at.date().isoformat(),
+            "booked_at": tx.booked_at.date().isoformat(),
+            "skip_dates": bool(tx.skip_dates),
+        }
+
+
+@mcp.tool()
 def spend_by_tag_tool(start: str | None = None, end: str | None = None) -> list[dict]:
     """Gasto por etiqueta en un periodo (YYYY-MM-DD). Un movimiento con varias etiquetas suma en todas."""
     with SessionLocal() as s:

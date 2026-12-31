@@ -95,6 +95,8 @@ class Transaction(Base):
     neutral: Mapped[bool] = mapped_column(Boolean, default=False)
     # Categoría fijada a mano (`finmcp recategorize`): las reglas no la recategorizan.
     skip_category_rules: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Fecha de operación fijada a mano (`finmcp set-date`): el sync no la sobrescribe.
+    skip_dates: Mapped[bool] = mapped_column(Boolean, default=False)
     # Recibo / pago recurrente (domiciliación, suscripción...). Heredado de la
     # regla ganadora en `apply_rules`, igual que `neutral`.
     is_bill: Mapped[bool] = mapped_column(Boolean, default=False)

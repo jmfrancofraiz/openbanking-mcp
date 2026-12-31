@@ -43,7 +43,9 @@ def upsert_transaction(
     existing.amount = tx.amount
     existing.currency = tx.currency
     existing.booked_at = tx.booked_at
-    existing.operated_at = tx.operated_at or tx.booked_at
+    # Fecha de operación: si el usuario la fijó a mano, el sync no la sobrescribe.
+    if not existing.skip_dates:
+        existing.operated_at = tx.operated_at or tx.booked_at
     existing.description = tx.description
     existing.type = tx.type
     existing.merchant_name = tx.merchant_name
