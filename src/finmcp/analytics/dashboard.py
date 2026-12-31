@@ -406,6 +406,7 @@ def transactions(
             "bank": banks.get(t.account_id, ""),
             "tags": t.tag_names,
             "is_bill": bool(t.is_bill),
+            "note": t.note,
         })
     rows.sort(key=lambda r: (r["date"], r["id"]))
     return rows

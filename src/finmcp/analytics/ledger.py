@@ -358,13 +358,14 @@ def _row(t: models.Transaction, banks: dict[str, str]) -> dict:
         "is_bill": bool(t.is_bill),
         "neutral": bool(t.neutral),
         "manual": bool(t.skip_category_rules),
+        "note": t.note,
     }
 
 
 def _haystack(t: models.Transaction, bank: str) -> str:
     amount = f"{t.amount:.2f}"
     parts = [t.merchant_name or "", t.description or "", category_of(t), bank,
-             *t.tag_names, amount, amount.replace(".", ",")]
+             t.note or "", *t.tag_names, amount, amount.replace(".", ",")]
     return fold(" ".join(parts))
 
 

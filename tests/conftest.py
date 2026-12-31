@@ -55,6 +55,7 @@ def make_tx(session):
         is_bill: bool = False,
         account_id: str = "acc1",
         operated_at: datetime | None = None,
+        note: str | None = None,
     ) -> Transaction:
         counter["n"] += 1
         booked = booked_at or datetime.now(timezone.utc)
@@ -73,6 +74,7 @@ def make_tx(session):
             neutral=neutral,
             skip_category_rules=skip_category_rules,
             is_bill=is_bill,
+            note=note,
         )
         session.add(tx)
         session.commit()

@@ -594,6 +594,7 @@
         t.is_bill ? "recibo" : null, t.amount > 0 && !income ? "devolución/abono" : null].filter(Boolean).join(" · ");
       const det = el("div", { className: "tx-det hidden" }, [
         el("p", { textContent: t.description || "—" }),
+        t.note ? el("p", { className: "tx-note", textContent: `Nota: ${t.note}` }) : null,
         el("p", { className: "muted", textContent: `${t.category} · id ${t.id}` }),
       ]);
       out.push(el("div", { className: `tx${dim}`, attrs: { role: "button", tabindex: "0" }, onclick: () => det.classList.toggle("hidden") }, [
@@ -626,7 +627,7 @@
     const total = el("div", { className: "tx-sum" });
     const paint = () => {
       const q = input.value.trim().toLowerCase();
-      let r = rows.filter((t) => !q || [t.merchant, t.description, t.category, ...t.tags].join(" ").toLowerCase().includes(q));
+      let r = rows.filter((t) => !q || [t.merchant, t.description, t.note, t.category, ...t.tags].join(" ").toLowerCase().includes(q));
       if (onFilter && q !== lastQ) { lastQ = q; onFilter(r); }
       if (sort === "desc") r = [...r].reverse();
       if (sort === "amount") r = [...r].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
@@ -762,7 +763,7 @@
   function ledgerRow(t, showBank) {
     const cat = t.uncategorized && t.category === "Sin categoría" ? null : t.category;
     const meta = [showBank ? t.bank : null, cat, ...t.tags.map((x) => `#${x}`),
-      t.booked ? `contable ${dshort(t.booked)}` : null].filter(Boolean).join(" · ");
+      t.booked ? `contable ${dshort(t.booked)}` : null, t.note ? `nota: ${t.note}` : null].filter(Boolean).join(" · ");
     return el("div", { className: "tx", attrs: { role: "button", tabindex: "0" }, onclick: () => go(H("diario", "mov", t.id)) }, [
       el("div", { className: "tx-main" }, [
         el("div", { className: "tx-title", textContent: L.titleOf(t) }),
@@ -996,6 +997,7 @@
           ["Recibo", t.is_bill ? "sí" : "no"],
           ["Computa", t.neutral ? "no: no cuenta como ingreso ni como gasto" : "sí"],
           ["Categoría a mano", t.manual ? "sí: las reglas no la cambian" : null],
+          ["Nota", t.note],
         ])),
         el("h2", { textContent: "Datos del banco" }),
         el("div", { className: "card" }, t.source === "feed"

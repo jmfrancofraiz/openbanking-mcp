@@ -331,10 +331,11 @@ def _echo_txs(rows: list[dict]) -> None:
         neutral_txt = " (neutral)" if t.get("neutral") else ""
         manual_txt = " (manual)" if t.get("skip_category_rules") else ""
         bill_txt = " (recibo)" if t.get("is_bill") else ""
+        note_txt = f" (nota: {t['note']})" if t.get("note") else ""
         typer.echo(
             f"{t['date']}  {sign}{t['amount']:>10.2f} {t['currency']}  "
             f"{t['merchant'] or t['description'] or ''}  "
-            f"[{t['category'] or 's/cat'}]{tags}{neutral_txt}{manual_txt}{bill_txt}  "
+            f"[{t['category'] or 's/cat'}]{tags}{neutral_txt}{manual_txt}{bill_txt}{note_txt}  "
             f"(id={t['id']}, cuenta={t['account_id']})"
         )
 
@@ -579,6 +580,28 @@ def set_date(
             f"Movimiento {r['id']}: override retirado · fecha de operación "
             f"{r['operated_at']} (la contable); el próximo sync pondrá la del banco"
         )
+
+
+@app.command()
+def note(
+    tx_id: str = typer.Argument(..., help="Id del movimiento"),
+    text: str | None = typer.Argument(
+        None, help="Texto de la nota (entre comillas si tiene espacios)"
+    ),
+    clear: bool = typer.Option(False, "--clear", help="Quitar la nota en vez de ponerla"),
+) -> None:
+    """Pone o quita la nota libre de un movimiento (el sync y las reglas no la tocan)."""
+    from finmcp.mcp.server import set_transaction_note
+
+    if clear:
+        text = None
+    elif text is None:
+        raise typer.BadParameter("Indique el texto de la nota o use --clear para quitarla.")
+    r = _query(set_transaction_note, tx_id, text)
+    if r["note"]:
+        typer.echo(f"Movimiento {r['id']}: nota «{r['note']}»")
+    else:
+        typer.echo(f"Movimiento {r['id']}: nota quitada")
 
 
 def _amount_range(amount_min: float | None, amount_max: float | None) -> str:

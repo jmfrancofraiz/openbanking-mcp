@@ -203,6 +203,7 @@ def test_movements_todo_por_fecha_descendente_con_no_computables(session, lista)
         "id": "tx2", "date": "2026-10-20", "booked": None, "amount": 500.0, "currency": "EUR", "merchant": None,
         "description": "Traspaso desde BBVA", "category": "Traspasos internos", "uncategorized": False,
         "bank": "ING", "account": "acc1", "tags": [], "is_bill": False, "neutral": True, "manual": False,
+        "note": None,
     }
     by_id = {t["id"]: t for t in page["transactions"]}
     assert by_id["tx1"]["amount"] == -12.5 and by_id["tx1"]["tags"] == ["tomiño"]

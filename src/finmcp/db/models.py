@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     String,
     Table,
+    Text,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -97,6 +98,8 @@ class Transaction(Base):
     skip_category_rules: Mapped[bool] = mapped_column(Boolean, default=False)
     # Fecha de operación fijada a mano (`finmcp set-date`): el sync no la sobrescribe.
     skip_dates: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Nota libre del usuario (`finmcp note`): no la toca el sync ni las reglas.
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Recibo / pago recurrente (domiciliación, suscripción...). Heredado de la
     # regla ganadora en `apply_rules`, igual que `neutral`.
     is_bill: Mapped[bool] = mapped_column(Boolean, default=False)

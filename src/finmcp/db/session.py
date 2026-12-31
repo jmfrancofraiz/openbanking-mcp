@@ -24,6 +24,7 @@ def _ensure_schema_upgrades() -> None:
             "neutral": "BOOLEAN NOT NULL DEFAULT 0",
             "skip_category_rules": "BOOLEAN NOT NULL DEFAULT 0",
             "skip_dates": "BOOLEAN NOT NULL DEFAULT 0",
+            "note": "TEXT",
             "is_bill": "BOOLEAN NOT NULL DEFAULT 0",
             "operated_at": "DATETIME",
         },

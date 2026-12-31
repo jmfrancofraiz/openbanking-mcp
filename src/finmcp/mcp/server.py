@@ -31,6 +31,7 @@ def _tx_dict(t: models.Transaction) -> dict:
         "neutral": t.neutral,
         "skip_category_rules": t.skip_category_rules,
         "is_bill": t.is_bill,
+        "note": t.note,
         "tags": t.tag_names,
     }
 
@@ -873,6 +874,22 @@ def set_transaction_date(transaction_id: str, operated_at: str | None = None) ->
             "booked_at": tx.booked_at.date().isoformat(),
             "skip_dates": bool(tx.skip_dates),
         }
+
+
+@mcp.tool()
+def set_transaction_note(transaction_id: str, note: str | None = None) -> dict:
+    """Pone una nota libre a un movimiento (texto del usuario); con `note=None` o vacío, la quita.
+
+    La nota no la toca el sync ni las reglas; el Diario la muestra y la busca su filtro de texto.
+    """
+    with SessionLocal() as s:
+        tx = s.get(models.Transaction, transaction_id)
+        if tx is None:
+            raise ValueError(f"No existe el movimiento {transaction_id}.")
+        text = (note or "").strip() or None
+        tx.note = text
+        s.commit()
+        return {"id": tx.id, "note": tx.note}
 
 
 @mcp.tool()

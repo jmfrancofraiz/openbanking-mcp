@@ -373,7 +373,7 @@ def test_transactions_de_una_categoria_ordenadas_por_fecha(session, ejemplo):
     assert first["merchant"] == "Tienda de ropa"
     assert first["bank"] == "default" and first["tags"] == [] and first["is_bill"] is False
     assert set(first) == {"id", "date", "amount", "category", "group", "label", "merchant",
-                          "description", "bank", "tags", "is_bill"}
+                          "description", "bank", "tags", "is_bill", "note"}
 
 
 def test_transactions_por_subcategoria_y_por_tipo(session, ejemplo):
